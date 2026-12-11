@@ -7,6 +7,7 @@
 
 - [설치](#설치)
 - [시작하기](#시작하기)
+- [프로젝트 종류별 .waike.json 위치](#프로젝트-종류별-waikejson-위치)
 - [명령어와 옵션](#명령어와-옵션)
 - [상황별 예시](#상황별-예시)
 - [wk check 가 하는 일](#wk-check-가-하는-일)
@@ -65,12 +66,12 @@ wk --version
 2. **로그인**
 
    ```bash
-   wk login --token <토큰> --api-base https://p4-3.skala-ai.com
+   wk login --token <토큰>
    ```
 
-   `--api-base` 를 꼭 넣으세요. 빼면 내 컴퓨터(`http://localhost:7777`)로 접속해서 `fetch failed` 가 나요.
+   서버 주소는 기본이 `https://p4-3.skala-ai.com` 이라 따로 넣지 않아도 돼요.
 
-3. **프로젝트 정하기**: 점검할 폴더에 `.waike.json` 을 만들어요. 프로젝트 id 는 웹 주소 `https://p4-3.skala-ai.com/projects/{id}` 의 숫자예요.
+3. **프로젝트 정하기**: 점검할 폴더에 `.waike.json` 을 만들어요 (어느 폴더인지는 [아래](#프로젝트-종류별-waikejson-위치)). 프로젝트 id 는 웹 주소 `https://p4-3.skala-ai.com/projects/{id}` 의 숫자예요.
 
    ```json
    {"projectId": 1}
@@ -84,12 +85,51 @@ wk --version
    wk check
    ```
 
+## 프로젝트 종류별 .waike.json 위치
+
+먼저 알아 둘 것:
+
+- `wk` 는 `wk check` 를 실행한 폴더(또는 `--path` 로 정한 폴더)에서만 `.waike.json` 을 찾아요. 위 폴더로 올라가며 찾지 않아요
+- 그 폴더 전체가 zip 으로 묶여 올라가요
+
+### GitHub 저장소 1개 프로젝트
+
+- 저장소를 clone 한 폴더(맨 위)에 `.waike.json` 을 둬요
+- 그 폴더의 git origin 이 프로젝트에 연결한 저장소와 같아야 해요
+- `--remote` · `--branch` 를 쓸 수 있어요
+
+### ZIP 업로드 프로젝트
+
+- 웹에 올렸던 zip 과 같은 구조의 맨 위 폴더에 둬요
+- `--branch` 는 쓸 수 없어요
+
+### GitHub 저장소 여러 개를 묶은 프로젝트
+
+서버에는 ZIP 프로젝트로 저장돼요.
+
+- 저장소들을 한 폴더에 모으고, 그 폴더에 `.waike.json` 을 둬요. 실행도 그 폴더에서 해요
+- 안의 폴더 이름은 **저장소 이름과 똑같아야** 해요. 서버가 저장소를 묶을 때 저장소 이름으로 폴더를 만들기 때문이에요 (주인이 다른데 이름이 같은 저장소는 `주인-이름`). 이름이 다르면 모든 파일이 바뀐 것으로 잡혀요
+
+```
+Wespeak/              ← .waike.json, 여기서 wk check
+├── .waike.json
+├── Wespeak-ai/
+├── Wespeak-be/
+└── Wespeak-fe/
+```
+
+- 다른 저장소가 섞인 폴더(예: `github/` 전체)에 두지 마세요. 이 프로젝트 저장소만 든 폴더를 따로 만들어요
+- **저장소 하나(예: `Wespeak-be`) 안에서만 실행하지 마세요**
+  - 프로젝트 소유자가 실행하면 올린 zip 이 프로젝트 소스가 돼요. 묶여 있던 소스가 그 저장소 하나로 바뀌어요
+  - 공유받은 사람이 실행하면 미리 보기지만, 나머지 저장소가 빠져서 결과가 맞지 않아요
+- `--branch` 는 쓸 수 없어요. GitHub 최신 코드로 점검하려면 웹에서 저장소 묶기를 다시 한 뒤 `wk check --remote` 를 실행해요
+
 ## 명령어와 옵션
 
 | 명령어 · 옵션 | 설명 |
 | --- | --- |
 | `wk login --token <토큰>` | CLI 토큰으로 로그인해요. 토큰과 서버 주소는 `~/.config/waike/credentials.json` 에 저장돼요 |
-| `--api-base <주소>` | (login) 서버 주소. `https://p4-3.skala-ai.com` 을 넣어요 |
+| `--api-base <주소>` | (login) 서버 주소. 기본은 `https://p4-3.skala-ai.com`. 내 컴퓨터에 띄운 서버는 `http://localhost:7777`. 주소를 바꾸려면 다시 `wk login` |
 | `wk check` | 지금 폴더를 올려 전체 점검하고, 끝날 때까지 상태를 보여 줘요 |
 | `--project <id>` | 점검할 프로젝트 id. 없으면 폴더의 `.waike.json` 을 봐요 |
 | `--path <폴더>` | 점검할 폴더 (기본은 지금 폴더) |
@@ -137,7 +177,7 @@ wk check --path ../my-app --project 3
 
 ```bash
 npm i -g https://github.com/PALDO-FIREWALL/cli-release/releases/latest/download/paldo-cli.tgz
-wk login --token "$WK_TOKEN" --api-base https://p4-3.skala-ai.com
+wk login --token "$WK_TOKEN"
 wk check --project 1
 ```
 
@@ -159,7 +199,12 @@ wk check --project 1
 
 4. 점검을 시작하고, 상태가 바뀔 때마다 보여 줘요
    - `[WAITING]` 은 보안 담당자 승인을 기다리는 중이에요
-   - 끝날 때까지 기다려요. `Ctrl+C` 로 멈춰도 점검은 서버에서 계속 돌아요
+   - 끝날 때까지 기다려요
+   - `Ctrl+C` 를 누르면 **서버의 점검도 취소돼요** (종료 코드 130)
+     - 이미 끝난 점검이면 그렇다고 알려 줘요. 취소하지 못하면 이유를 보여 주니 웹에서 취소해요
+     - 다른 사람이 먼저 시작한 점검에 합류했으면 취소하지 않고 기다리기만 멈춰요
+     - 취소를 기다리는 중 한 번 더 누르면 바로 끝나요
+     - 압축 · 업로드 중에 누르면 점검을 시작하지 않고 끝나요
 5. 끝나면 점검 종류(전체 / 바뀐 코드만), 심각도별 개수, Quality Gate 결과를 보여 줘요
 
 `--remote` · `--branch` 를 주면 1~3 대신 서버가 GitHub 에서 그 브랜치 최신 커밋을 가져와요 (ZIP 프로젝트는 마지막으로 올린 zip). 커밋 · push 안 한 변경은 들어가지 않는다고 알려 줘요.
@@ -190,7 +235,7 @@ wk check --project 1
 
 | 증상 | 원인과 해결 |
 | --- | --- |
-| `서버에 연결하지 못했어요: TypeError: fetch failed` | 로그인할 때 `--api-base` 를 빠뜨렸어요. `wk login --token <토큰> --api-base https://p4-3.skala-ai.com` 으로 다시 로그인해요 |
+| `서버에 연결하지 못했어요: TypeError: fetch failed` | 서버에 닿지 못했어요. 네트워크를 확인하고, `--api-base` 로 다른 주소를 넣었다면 주소가 맞는지 확인해요 |
 | `토큰을 확인하지 못했어요` · 잘 되다가 갑자기 인증 오류 | 토큰이 만료됐거나(기본 90일, 최대 365일) 비밀번호를 바꿔 토큰이 끊겼어요. 토큰을 새로 발급해 다시 `wk login` 해요 |
 | `npm` 이나 `wk` 를 못 찾음 | 터미널을 닫고 새로 연 뒤 `nvm use 22` 를 실행해요 |
 | `로그인이 안 되어 있어요` | 먼저 `wk login` 을 실행해요 |
