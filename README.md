@@ -16,26 +16,17 @@
 
 ## 설치
 
-### 1. Node.js 22 이상 설치
+### 1. Node.js 22 설치
 
-이미 있으면 건너뛰어요. `node -v` 가 `v22` 이상이면 돼요.
+Node.js 는 nvm 으로 설치해요. nvm 은 Node.js 를 내 홈 폴더(`~/.nvm`)에 따로 넣어서, 이미 깔린 다른 Node.js 나 Homebrew 패키지와 섞이지 않아요.
 
-macOS (Homebrew):
-
-```bash
-# Homebrew 가 없으면 먼저 설치
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-brew install node@22
-# node@22 는 PATH 에 저절로 잡히지 않아 직접 넣는다
-echo 'export PATH="$(brew --prefix node@22)/bin:$PATH"' >> ~/.zshrc
-```
-
-macOS · Linux (nvm, Homebrew 대신):
+macOS · Linux:
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+. "$HOME/.nvm/nvm.sh"
 nvm install 22
+nvm alias default 22
 ```
 
 Windows:
@@ -44,10 +35,10 @@ Windows:
 winget install OpenJS.NodeJS.LTS
 ```
 
-설치 확인 (새 터미널에서):
+설치 확인:
 
 ```bash
-node -v    # v22 이상
+node -v    # v22 로 시작
 npm -v
 ```
 
@@ -201,7 +192,7 @@ wk check --project 1
 | --- | --- |
 | `서버에 연결하지 못했어요: TypeError: fetch failed` | 로그인할 때 `--api-base` 를 빠뜨렸어요. `wk login --token <토큰> --api-base https://p4-3.skala-ai.com` 으로 다시 로그인해요 |
 | `토큰을 확인하지 못했어요` · 잘 되다가 갑자기 인증 오류 | 토큰이 만료됐거나(기본 90일, 최대 365일) 비밀번호를 바꿔 토큰이 끊겼어요. 토큰을 새로 발급해 다시 `wk login` 해요 |
-| `npm` 이나 `wk` 를 못 찾음 | 터미널을 닫고 새로 열어요. Homebrew 로 설치했다면 위 `PATH` 줄을 넣었는지 확인해요 |
+| `npm` 이나 `wk` 를 못 찾음 | 터미널을 닫고 새로 연 뒤 `nvm use 22` 를 실행해요 |
 | `로그인이 안 되어 있어요` | 먼저 `wk login` 을 실행해요 |
 | `프로젝트 id 를 몰라요` | `--project <id>` 를 주거나 폴더에 `.waike.json` 을 만들어요 |
 | `이 폴더는 프로젝트에 연결된 저장소(...)를 clone 한 폴더가 아니에요` · `이 폴더의 저장소(...)가 프로젝트에 연결된 저장소(...)와 달라요` | GitHub 프로젝트는 연결된 저장소를 clone 한 폴더에서만 점검돼요. 폴더나 `--project` 를 확인해요 |
